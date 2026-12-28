@@ -1,0 +1,6 @@
+{
+  "name": "Pawora",
+  "description": "Playful, modern pet storefront for dog and cat food, care, and accessories with full backend, cart, checkout, order tracking, and admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
