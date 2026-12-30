@@ -3,20 +3,7 @@ import { ChevronDown } from 'lucide-react';
 
 const STORAGE_KEY = 'pawora_currency';
 
-// Time zone is a better hint of the visitor's country than the browser language,
-// which is very often "en-US" everywhere.
-const ZONE_CURRENCY: Record<string, string> = {
-  'Asia/Karachi': 'PKR', 'Asia/Kolkata': 'INR', 'Asia/Calcutta': 'INR', 'Asia/Dhaka': 'BDT',
-  'Asia/Kabul': 'AFN', 'Asia/Dubai': 'AED', 'Asia/Riyadh': 'SAR', 'Asia/Qatar': 'QAR',
-  'Asia/Kuwait': 'KWD', 'Asia/Muscat': 'OMR', 'Asia/Bahrain': 'BHD', 'Europe/London': 'GBP',
-  'Europe/Istanbul': 'TRY', 'Asia/Shanghai': 'CNY', 'Asia/Tokyo': 'JPY', 'Asia/Seoul': 'KRW',
-  'Asia/Singapore': 'SGD', 'Asia/Kuala_Lumpur': 'MYR', 'Asia/Jakarta': 'IDR',
-  'America/Toronto': 'CAD', 'America/Vancouver': 'CAD', 'Australia/Sydney': 'AUD',
-  'Australia/Melbourne': 'AUD', 'Pacific/Auckland': 'NZD', 'Africa/Cairo': 'EGP',
-};
-
-const EURO_ZONES = ['Paris', 'Berlin', 'Madrid', 'Rome', 'Amsterdam', 'Brussels', 'Vienna', 'Dublin', 'Lisbon', 'Athens', 'Helsinki'];
-
+// The store offers US dollars and British pounds; UK visitors start in pounds.
 function detectCurrency(): string {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -24,10 +11,7 @@ function detectCurrency(): string {
   } catch {
     // storage blocked
   }
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-  if (ZONE_CURRENCY[zone]) return ZONE_CURRENCY[zone];
-  if (EURO_ZONES.some((city) => zone === `Europe/${city}`)) return 'EUR';
-  return 'USD';
+  return Intl.DateTimeFormat().resolvedOptions().timeZone === 'Europe/London' ? 'GBP' : 'USD';
 }
 
 export function formatMoney(amount: number, currency: string): string {
@@ -35,9 +19,8 @@ export function formatMoney(amount: number, currency: string): string {
   try {
     return new Intl.NumberFormat('en', { style: 'currency', currency, currencyDisplay: 'narrowSymbol' })
       .format(amount)
-      // "$" alone would be ambiguous for CAD, AUD and friends.
-      .replace('$', `${currency} `)
-      .replace(/^(₨|Rs)\s*/, 'Rs ');
+      // "$" alone would be ambiguous on orders saved in other dollar currencies.
+      .replace('$', `${currency} `);
   } catch {
     return `${currency} ${amount.toFixed(2)}`;
   }
