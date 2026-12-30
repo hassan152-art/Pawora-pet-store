@@ -53,7 +53,7 @@ interface AdminDashboardProps {
 type AdminTab = 'overview' | 'products' | 'orders' | 'customers' | 'settings' | 'subscribers';
 
 const ORDER_STATUSES: OrderStatus[] = ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'];
-const PAY_STATUSES: PayStatus[] = ['Unpaid', 'Paid', 'Rejected'];
+const PAY_STATUSES: PayStatus[] = ['Unpaid', 'Paid'];
 
 const STATUS_STYLE: Record<OrderStatus, { pill: string; bar: string }> = {
   Pending: { pill: 'bg-[#FFF3DC] text-[#B47209]', bar: 'bg-[#F0A824]' },
@@ -1401,47 +1401,11 @@ export function AdminDashboard({
             >
               <div>
                 <h2 className="font-display text-xl font-bold text-[#211528]">
-                  Payment &amp; Delivery Settings
+                  Delivery Settings
                 </h2>
                 <p className="text-xs text-[#6B5A76]">
-                  Customers send money to these accounts. Put your real details here; leave a box empty to hide that method.
+                  Customers pay cash on delivery. Set the delivery charges here.
                 </p>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-bold text-[#4F445C]">
-                  Bank / Card Account Details
-                </label>
-                <textarea
-                  rows={2}
-                  value={settings.bank}
-                  onChange={(e) => setSettings({ ...settings, bank: e.target.value })}
-                  className="w-full rounded-xl border border-[#E2D4CB] bg-[#FDF9F5] px-3.5 py-2.5 text-sm focus:border-[#4C2A6E] focus:bg-white focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-bold text-[#4F445C]">
-                  JazzCash Details
-                </label>
-                <input
-                  type="text"
-                  value={settings.jazz}
-                  onChange={(e) => setSettings({ ...settings, jazz: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-[#E2D4CB] bg-[#FDF9F5] px-3.5 text-sm focus:border-[#4C2A6E] focus:bg-white focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-bold text-[#4F445C]">
-                  Easypaisa Details
-                </label>
-                <input
-                  type="text"
-                  value={settings.easy}
-                  onChange={(e) => setSettings({ ...settings, easy: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-[#E2D4CB] bg-[#FDF9F5] px-3.5 text-sm focus:border-[#4C2A6E] focus:bg-white focus:outline-none"
-                />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

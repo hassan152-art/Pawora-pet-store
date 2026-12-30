@@ -103,7 +103,6 @@ export const api = {
     postalCode: string;
     country: string;
     payment: string;
-    receipt: string;
     currency: string;
     items: Array<{ id: number; qty: number }>;
   }) =>
@@ -114,9 +113,7 @@ export const api = {
 
   trackOrder: (id: number, token: string) =>
     apiRequest<TrackedOrder>(`/api/track/${id}`, { method: 'POST', body: { token } }),
-  resendReceipt: (id: number, token: string, receipt: string) =>
-    apiRequest<TrackedOrder>(`/api/track/${id}/receipt`, { method: 'POST', body: { token, receipt } }),
-  getReceipt: (id: number) => apiRequest<{ receipt: string }>(`/api/admin/orders/${id}/receipt`),
+
 
   subscribeNewsletter: (email: string) =>
     apiRequest<{ ok: boolean; alreadySubscribed?: boolean }>('/api/newsletter', {

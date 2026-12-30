@@ -3,7 +3,6 @@ import { useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
-  Building2,
   CheckCircle2,
   ChevronDown,
   Clock,
@@ -12,9 +11,9 @@ import {
   MessageSquare,
   Phone,
   Send,
-  Smartphone,
   Truck,
-} from 'lucide-react';
+  Banknote,
+ } from 'lucide-react';
 import { Reveal, StaggerGrid, StaggerItem } from './MotionPrimitives';
 import { PawMark } from './ProductArt';
 
@@ -32,7 +31,7 @@ const FAQS = [
   },
   {
     q: 'Which payment methods are accepted?',
-    a: 'Send the payment by bank / card transfer or mobile wallet to the account shown at checkout, then upload a picture of your slip. We verify it and approve your order.',
+    a: 'We accept Cash on Delivery: pay when your parcel arrives.',
   },
   {
     q: 'How do I unlock free doorstep delivery?',
@@ -310,8 +309,7 @@ export function ContactPage({
               <h3 className="font-display text-xl font-bold text-[#211528]">Accepted Payments</h3>
               <div className="mt-4 space-y-3">
                 {[
-                  { icon: Building2, label: 'Bank / Card Transfer', sub: 'Send to our account, upload the slip' },
-                  { icon: Smartphone, label: 'JazzCash & Easypaisa', sub: 'Fast mobile wallet transfer' },
+                  { icon: Banknote, label: 'Cash on Delivery', sub: 'Pay when your parcel arrives' },
                 ].map((m) => {
                   const Icon = m.icon;
                   return (

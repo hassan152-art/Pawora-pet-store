@@ -17,10 +17,8 @@ import {
   flushStore,
   hasPendingWrite,
   loadDb,
-  readReceipt,
   refreshStore,
   saveDb,
-  saveReceipt,
   storageIsDurable,
 } from './db.js';
 import { getRates } from './rates.js';
@@ -39,7 +37,6 @@ import type {
 import {
   ALLOWED_PAYMENT_METHODS,
   isValidImageUrl,
-  isValidReceipt,
   roundMoney,
   validateOrderInput,
   validateProductInput,
@@ -80,9 +77,9 @@ const VALID_ORDER_STATUSES = new Set<OrderStatus>([
   'Delivered',
   'Cancelled',
 ]);
-const VALID_PAY_STATUSES = new Set<PayStatus>(['Unpaid', 'Paid', 'Rejected']);
+const VALID_PAY_STATUSES = new Set<PayStatus>(['Unpaid', 'Paid']);
 
-function toTracked({ token: _token, receiptId: _receiptId, ...rest }: Order): TrackedOrder {
+function toTracked({ token: _token, ...rest }: Order): TrackedOrder {
   return rest;
 }
 
@@ -209,7 +206,7 @@ function defaultArtForSub(category: PetCategory, sub: SubCategory): ProductArtKe
 export function createApiApp(): express.Express {
   const app = express();
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '3mb' }));
+  app.use(express.json({ limit: '1mb' }));
   app.use(verifyMutationOrigin);
 
   app.get('/api/rates', async (_req, res) => {
@@ -223,15 +220,8 @@ export function createApiApp(): express.Express {
   app.get('/api/config', (_req, res) => {
     const db = loadDb();
     res.json({
-      // Only methods with account details filled in are offered to customers.
-      methods: ALLOWED_PAYMENT_METHODS.filter((m) =>
-        ({ 'Bank / Card Transfer': db.settings.bank, JazzCash: db.settings.jazz, Easypaisa: db.settings.easy })[m]
-      ),
-      instructions: {
-        'Bank / Card Transfer': db.settings.bank,
-        JazzCash: db.settings.jazz,
-        Easypaisa: db.settings.easy,
-      },
+      methods: [...ALLOWED_PAYMENT_METHODS],
+      instructions: {},
       freeDeliveryThreshold: db.settings.freeDeliveryThreshold,
       deliveryFee: db.settings.deliveryFee,
     });
@@ -376,7 +366,7 @@ export function createApiApp(): express.Express {
     res.status(201).json({ ok: true });
   });
 
-  // Guest checkout: no account needed, payment slip attached.
+  // Guest checkout: no account needed, cash on delivery.
   app.post('/api/orders', async (req, res, next) => {
     try {
       const text = (key: string) => String(req.body?.[key] || '').trim();
@@ -391,7 +381,6 @@ export function createApiApp(): express.Express {
         postalCode: text('postalCode'),
         country: text('country'),
         payment: text('payment'),
-        receipt: text('receipt'),
         currency: text('currency').toUpperCase() || 'USD',
         items: Array.isArray(req.body?.items)
           ? req.body.items.map((it: { id?: unknown; qty?: unknown }) => ({
@@ -443,8 +432,6 @@ export function createApiApp(): express.Express {
         res.status(400).json({ error: 'That currency is unavailable right now. Please choose USD.' });
         return;
       }
-      const receiptId = await saveReceipt(payload.receipt);
-
       for (const [productId, qty] of consolidated.entries()) {
         const product = db.products.find((p) => p.id === productId);
         if (product) product.stock -= qty;
@@ -463,7 +450,6 @@ export function createApiApp(): express.Express {
         country: payload.country.slice(0, 60),
         payment: payload.payment as PaymentMethod,
         token: createSessionToken(),
-        receiptId,
         currency: payload.currency,
         rate: rates[payload.currency],
         totalLocal: roundMoney(total * rates[payload.currency]),
@@ -497,32 +483,6 @@ export function createApiApp(): express.Express {
       return;
     }
     res.json(toTracked(order));
-  });
-
-  // Customer sends a new slip after the first one was rejected.
-  app.post('/api/track/:id/receipt', async (req, res, next) => {
-    try {
-      const order = findTracked(req);
-      const receipt = String(req.body?.receipt || '');
-      if (!order) {
-        res.status(404).json({ error: 'Order not found.' });
-        return;
-      }
-      if (order.pay_status !== 'Rejected' || order.status === 'Cancelled') {
-        res.status(409).json({ error: 'This order does not need a new slip.' });
-        return;
-      }
-      if (!isValidReceipt(receipt)) {
-        res.status(400).json({ error: 'Please upload a JPG, PNG or WEBP picture of the slip.' });
-        return;
-      }
-      order.receiptId = await saveReceipt(receipt);
-      order.pay_status = 'Unpaid';
-      saveDb(loadDb());
-      res.json(toTracked(order));
-    } catch (err) {
-      next(err);
-    }
   });
 
   // Admin first-run bootstrap status
@@ -742,33 +702,16 @@ export function createApiApp(): express.Express {
         if (product) product.stock = Math.max(0, product.stock + direction * item.qty);
       }
       order.status = nextStatus;
+      // Confirming the order starts the delivery window.
+      if (nextStatus === 'Pending' || nextStatus === 'Cancelled') delete order.approvedAt;
+      else order.approvedAt ??= new Date().toISOString();
     }
     if (nextPay !== undefined) {
       order.pay_status = nextPay;
-      if (nextPay === 'Paid') {
-        order.approvedAt ??= new Date().toISOString();
-        if (order.status === 'Pending') order.status = 'Confirmed';
-      } else {
-        delete order.approvedAt;
-      }
     }
     saveDb(db);
     res.json(order);
   };
-
-  app.get('/api/admin/orders/:id/receipt', requireAdmin, async (req, res, next) => {
-    try {
-      const order = loadDb().orders.find((o) => o.id === Number(req.params.id));
-      const receipt = order ? await readReceipt(order.receiptId) : null;
-      if (!receipt) {
-        res.status(404).json({ error: 'No payment slip found for this order.' });
-        return;
-      }
-      res.json({ receipt });
-    } catch (err) {
-      next(err);
-    }
-  });
 
   app.patch('/api/admin/orders/:id', requireAdmin, handleUpdateOrder);
   app.post('/api/admin/orders/:id', requireAdmin, handleUpdateOrder);

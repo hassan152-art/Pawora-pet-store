@@ -1,13 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, CheckCircle2, Copy, X } from 'lucide-react';
+import { Banknote, CheckCircle2, X } from 'lucide-react';
 import { api } from '../api/client';
-import type { CartTotals, PaymentMethod, StoreConfig, TrackedOrder } from '../types/store';
+import type { CartTotals, StoreConfig, TrackedOrder } from '../types/store';
 import { COUNTRIES } from '../utils/countries';
 import { CurrencySelect, useCurrency } from '../utils/currency';
 import { saveOrder, trackingHash, type SavedOrder } from '../utils/myOrders';
 import { DELIVERY_HOURS } from '../utils/storeLogic';
-import { ReceiptPicker } from './ReceiptPicker';
 
 interface CheckoutModalProps {
   open: boolean;
@@ -28,12 +27,9 @@ const inputClass =
   'h-11 w-full rounded-xl border border-[#E6DAE4] bg-white px-3.5 text-base sm:text-sm focus:border-[#7856A6] focus:outline-none focus:ring-2 focus:ring-[#7856A6]/15';
 const headingClass = 'mb-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[#7856A6]';
 
-export function CheckoutModal({ open, totals, config, onClose, onOrderPlaced, onNavigate }: CheckoutModalProps) {
+export function CheckoutModal({ open, totals, onClose, onOrderPlaced, onNavigate }: CheckoutModalProps) {
   const { money, currency } = useCurrency();
   const [form, setForm] = useState(EMPTY);
-  const [chosen, setChosen] = useState<PaymentMethod | null>(null);
-  const [receipt, setReceipt] = useState('');
-  const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [placed, setPlaced] = useState<{ order: TrackedOrder; saved: SavedOrder } | null>(null);
@@ -42,12 +38,8 @@ export function CheckoutModal({ open, totals, config, onClose, onOrderPlaced, on
     if (open) {
       setError('');
       setPlaced(null);
-      setReceipt('');
     }
   }, [open]);
-
-  const payment = chosen && config.methods.includes(chosen) ? chosen : config.methods[0];
-  const account = payment ? config.instructions[payment] || '' : '';
 
   const field = (key: Field, label: string, props: React.InputHTMLAttributes<HTMLInputElement>, wide = false) => (
     <label className={wide ? 'sm:col-span-2' : ''}>
@@ -65,16 +57,11 @@ export function CheckoutModal({ open, totals, config, onClose, onOrderPlaced, on
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!receipt) {
-      setError('Please upload your payment slip picture first.');
-      return;
-    }
     setLoading(true);
     try {
       const res = await api.createOrder({
         ...form,
-        payment: payment || '',
-        receipt,
+        payment: 'Cash on Delivery',
         currency,
         items: totals.items.map(({ product, qty }) => ({ id: product.id, qty })),
       });
@@ -132,8 +119,8 @@ export function CheckoutModal({ open, totals, config, onClose, onOrderPlaced, on
                     Thank you, {placed.order.name.split(' ')[0]}!
                   </h3>
                   <p className="mx-auto mt-2 max-w-sm text-sm text-[#685D75]">
-                    We received your order <b className="text-[#7856A6]">#{placed.order.id}</b> and payment slip.
-                    Once we confirm the payment, your order will be approved and delivered within {DELIVERY_HOURS} hours.
+                    We received your order <b className="text-[#7856A6]">#{placed.order.id}</b>.
+                    Once we confirm it, it will be delivered within {DELIVERY_HOURS} hours. Pay in cash on delivery.
                   </p>
                   <button
                     type="button"
@@ -199,43 +186,12 @@ export function CheckoutModal({ open, totals, config, onClose, onOrderPlaced, on
 
                   <section>
                     <p className={headingClass}>Payment</p>
-                    <div className="flex flex-wrap gap-2">
-                      {config.methods.map((method) => (
-                        <button
-                          key={method}
-                          type="button"
-                          onClick={() => setChosen(method)}
-                          aria-pressed={payment === method}
-                          className={`rounded-full border px-4 py-2 text-sm font-bold ${
-                            payment === method ? 'border-[#7856A6] bg-[#7856A6] text-white' : 'border-[#E9DCE4] text-[#261F2E]'
-                          }`}
-                        >
-                          {method}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="mt-3 space-y-3 rounded-2xl bg-[#FFF6F9] p-4 ring-1 ring-[#F1DFE7]">
-                      <p className="text-xs text-[#4F445C]">
-                        1. Send <b>{money(totals.total)}</b> to this account.
-                      </p>
-                      <div className="flex items-start justify-between gap-3 rounded-xl bg-white p-3 ring-1 ring-[#EDE2DA]">
-                        <p className="break-words text-sm font-semibold text-[#261F2E]">{account || 'Payment details are not available yet.'}</p>
-                        <button
-                          type="button"
-                          aria-label="Copy account details"
-                          onClick={() => {
-                            navigator.clipboard?.writeText(account).then(() => {
-                              setCopied(true);
-                              window.setTimeout(() => setCopied(false), 1500);
-                            }, () => {});
-                          }}
-                          className="shrink-0 text-[#7856A6]"
-                        >
-                          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                        </button>
+                    <div className="flex items-center gap-3 rounded-2xl bg-[#FFF6F9] p-4 ring-1 ring-[#F1DFE7]">
+                      <Banknote className="h-6 w-6 shrink-0 text-[#7856A6]" />
+                      <div>
+                        <p className="text-sm font-bold text-[#261F2E]">Cash on Delivery</p>
+                        <p className="text-xs text-[#685D75]">Pay when your parcel arrives at your door.</p>
                       </div>
-                      <p className="text-xs text-[#4F445C]">2. Upload a picture of the slip.</p>
-                      <ReceiptPicker value={receipt} onChange={setReceipt} />
                     </div>
                   </section>
 
@@ -247,7 +203,7 @@ export function CheckoutModal({ open, totals, config, onClose, onOrderPlaced, on
 
                   <button
                     type="submit"
-                    disabled={loading || !payment || totals.itemCount === 0}
+                    disabled={loading || totals.itemCount === 0}
                     className="h-12 w-full rounded-full bg-[#4C2A6E] text-sm font-bold text-white shadow-sm transition hover:bg-[#371C53] disabled:opacity-60"
                   >
                     {loading ? 'Placing Order...' : `Place Order · ${money(totals.total)}`}

@@ -1,4 +1,3 @@
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -498,28 +497,6 @@ export async function flushStore(): Promise<void> {
   );
   if (result.matchedCount !== 1) throw new Error('Store changed, please retry.');
   version += 1;
-}
-
-export async function saveReceipt(dataUrl: string): Promise<string> {
-  const id = crypto.randomBytes(16).toString('hex');
-  if (MONGO_URI) {
-    await (await mongoDb()).collection<{ _id: string; data: string }>('receipts').insertOne({ _id: id, data: dataUrl });
-  } else {
-    const dir = path.join(DB_DIR, 'receipts');
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, id), dataUrl, 'utf8');
-  }
-  return id;
-}
-
-export async function readReceipt(id: string): Promise<string | null> {
-  if (!/^[a-f0-9]{32}$/.test(id)) return null;
-  if (MONGO_URI) {
-    const doc = await (await mongoDb()).collection<{ _id: string; data: string }>('receipts').findOne({ _id: id });
-    return doc?.data ?? null;
-  }
-  const file = path.join(DB_DIR, 'receipts', id);
-  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
 }
 
 function ensureDir(): void {

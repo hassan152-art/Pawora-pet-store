@@ -14,7 +14,7 @@ const MARQUEE_ITEMS = [
   'Freshly Sealed Daily',
   'Delivered in 48 Hours',
   'Pawsome Toys & Beds',
-  'Secure Payments',
+  'Cash on Delivery',
   'Loved by Happy Homes',
 ];
 
@@ -39,7 +39,7 @@ export function HeroSection({ freeDeliveryThreshold, onNavigate }: HeroSectionPr
     {
       icon: HeartHandshake,
       title: 'Easy Payments',
-      sub: 'Bank, card & wallet transfer',
+      sub: 'Cash on Delivery',
     },
   ];
 
@@ -136,7 +136,7 @@ export function HeroSection({ freeDeliveryThreshold, onNavigate }: HeroSectionPr
                 <strong className="font-bold text-[#211528] tabular-nums">4.9</strong> rating
               </span>
               <span className="text-[#CBBAD2]">·</span>
-              <span>Secure payments</span>
+              <span>Cash on Delivery</span>
             </div>
           </motion.div>
 

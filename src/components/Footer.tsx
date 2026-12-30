@@ -126,7 +126,7 @@ export function Footer({ onNavigate, onOpenAdmin }: FooterProps) {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-center text-xs text-[#A99AB9] sm:flex-row sm:px-6 sm:text-left lg:px-8">
           <p>© {new Date().getFullYear()} Pawora. Pawsome Things, Happier Pets.</p>
-          <p>Safe Payments · Secure 48h Delivery · <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer" className="underline">Rates By Exchange Rate API</a></p>
+          <p>Cash on Delivery · Secure 48h Delivery · <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer" className="underline">Rates By Exchange Rate API</a></p>
         </div>
       </div>
     </footer>

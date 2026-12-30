@@ -151,7 +151,7 @@ export function ProductModal({ product, onClose, onAddQty }: ProductModalProps) 
                 </p>
                 <p className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-[#7856A6]" />
-                  Secure payment, verified before dispatch
+                  Cash on Delivery available
                 </p>
               </div>
             </div>

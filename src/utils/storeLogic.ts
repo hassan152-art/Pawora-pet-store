@@ -7,11 +7,7 @@ import type {
   SubCategory,
 } from '../types/store';
 
-export const ALLOWED_PAYMENT_METHODS: readonly PaymentMethod[] = [
-  'Bank / Card Transfer',
-  'JazzCash',
-  'Easypaisa',
-];
+export const ALLOWED_PAYMENT_METHODS: readonly PaymentMethod[] = ['Cash on Delivery'];
 
 export function roundMoney(amount: number): number {
   return Math.round((amount + Number.EPSILON) * 100) / 100;
@@ -124,15 +120,6 @@ export function filterAndSortProducts(
 
 export const DELIVERY_HOURS = 48;
 
-/** Largest receipt the server accepts, measured on the base64 data URL. */
-export const MAX_RECEIPT_CHARS = 2_000_000;
-
-export function isValidReceipt(dataUrl: string): boolean {
-  if (dataUrl.length > MAX_RECEIPT_CHARS) return false;
-  // The base64 prefix must match the real file signature, not just the MIME label.
-  return /^data:image\/(jpeg;base64,\/9j\/|png;base64,iVBORw0KGgo|webp;base64,UklGR)[A-Za-z0-9+/]+=*$/.test(dataUrl);
-}
-
 export interface OrderValidationInput {
   name: string;
   email: string;
@@ -143,7 +130,6 @@ export interface OrderValidationInput {
   state: string;
   country: string;
   payment: string;
-  receipt: string;
   items: Array<{ id: number; qty: number }>;
 }
 
@@ -163,9 +149,6 @@ export function validateOrderInput(input: OrderValidationInput): string | null {
   if (!input.country.trim()) return 'Country is required.';
   if (!ALLOWED_PAYMENT_METHODS.includes(input.payment as PaymentMethod)) {
     return 'Please select a valid payment method.';
-  }
-  if (!isValidReceipt(input.receipt)) {
-    return 'Please upload a clear picture of your payment slip (JPG, PNG or WEBP).';
   }
   for (const item of input.items) {
     if (!Number.isInteger(item.id) || item.id <= 0) return 'Invalid product in cart.';

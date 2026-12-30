@@ -5,7 +5,6 @@ import type { TrackedOrder } from '../types/store';
 import { formatMoney } from '../utils/currency';
 import { readSavedOrders, saveOrder, trackingHash } from '../utils/myOrders';
 import { DELIVERY_HOURS } from '../utils/storeLogic';
-import { ReceiptPicker } from './ReceiptPicker';
 
 interface TrackPageProps {
   id?: number;
@@ -15,33 +14,28 @@ interface TrackPageProps {
 
 function statusView(order: TrackedOrder) {
   if (order.status === 'Cancelled') {
-    return { icon: XCircle, tone: 'bg-[#FCE6EC] text-[#B83B5E]', title: 'Order cancelled', text: 'Please contact us if you already paid.' };
+    return { icon: XCircle, tone: 'bg-[#FCE6EC] text-[#B83B5E]', title: 'Order cancelled', text: 'Please contact us if you have any questions.' };
   }
   if (order.status === 'Delivered') {
     return { icon: PackageCheck, tone: 'bg-[#E7F6EF] text-[#2E8B64]', title: 'Delivered', text: 'Your parcel has been delivered. Thank you!' };
   }
-  if (order.pay_status === 'Paid') {
+  if (order.status === 'Confirmed' || order.status === 'Shipped') {
     const by = order.approvedAt
       ? new Date(new Date(order.approvedAt).getTime() + DELIVERY_HOURS * 3600_000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
       : '';
     return {
       icon: CheckCircle2,
       tone: 'bg-[#E7F6EF] text-[#2E8B64]',
-      title: 'Payment approved',
-      text: `Your order will be delivered to your doorstep within ${DELIVERY_HOURS} hours${by ? ` (by ${by})` : ''}.`,
+      title: order.status === 'Shipped' ? 'On the way' : 'Order confirmed',
+      text: `Your order will be delivered to your doorstep within ${DELIVERY_HOURS} hours${by ? ` (by ${by})` : ''}. Pay in cash when it arrives.`,
     };
   }
-  if (order.pay_status === 'Rejected') {
-    return { icon: XCircle, tone: 'bg-[#FCE6EC] text-[#B83B5E]', title: 'Payment not verified', text: 'We could not confirm your payment. Please upload the correct slip below.' };
-  }
-  return { icon: Clock, tone: 'bg-[#FFF3DC] text-[#B47209]', title: 'Checking your payment', text: 'We received your slip. This page updates as soon as we approve it.' };
+  return { icon: Clock, tone: 'bg-[#FFF3DC] text-[#B47209]', title: 'Order received', text: 'This page updates as soon as we confirm your order.' };
 }
 
 export function TrackPage({ id, token, onNavigate }: TrackPageProps) {
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [error, setError] = useState('');
-  const [receipt, setReceipt] = useState('');
-  const [sending, setSending] = useState(false);
 
   const load = useCallback(() => {
     if (!id || !token) return;
@@ -92,19 +86,6 @@ export function TrackPage({ id, token, onNavigate }: TrackPageProps) {
   const view = statusView(order);
   const Icon = view.icon;
 
-  const resend = async () => {
-    setSending(true);
-    setError('');
-    try {
-      setOrder(await api.resendReceipt(id, token, receipt));
-      setReceipt('');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Upload failed.');
-    } finally {
-      setSending(false);
-    }
-  };
-
   return (
     <section className="mx-auto max-w-xl space-y-4 px-4 py-10">
       <div className="rounded-[24px] border border-[#EDE2DA] bg-white p-6 text-center" role="status">
@@ -115,16 +96,6 @@ export function TrackPage({ id, token, onNavigate }: TrackPageProps) {
         <h1 className="mt-1 font-display text-2xl font-bold">{view.title}</h1>
         <p className="mt-2 text-sm text-[#685D75]">{view.text}</p>
       </div>
-
-      {order.pay_status === 'Rejected' && order.status !== 'Cancelled' && (
-        <div className="space-y-3 rounded-[24px] border border-[#EDE2DA] bg-white p-5">
-          <ReceiptPicker value={receipt} onChange={setReceipt} />
-          <button type="button" disabled={!receipt || sending} onClick={resend} className="h-11 w-full rounded-full bg-[#4C2A6E] text-sm font-bold text-white disabled:opacity-60">
-            {sending ? 'Sending…' : 'Send new slip'}
-          </button>
-          {error && <p className="text-xs font-semibold text-[#9E2A47]">{error}</p>}
-        </div>
-      )}
 
       <div className="rounded-[24px] border border-[#EDE2DA] bg-white p-5 text-sm">
         {order.items.map((it) => (
