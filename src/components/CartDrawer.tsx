@@ -1,9 +1,8 @@
-import { CurrencySelect, useCurrency } from '../utils/currency';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Minus, Plus, ShoppingBag, Trash2, Truck, X } from 'lucide-react';
 import type { CartTotals } from '../types/store';
 import { resolveProductPhoto } from '../utils/productImages';
-import { isValidImageUrl } from '../utils/storeLogic';
+import { formatPrice, isValidImageUrl } from '../utils/storeLogic';
 import { PawMark, ProductArt } from './ProductArt';
 
 interface CartDrawerProps {
@@ -23,7 +22,6 @@ export function CartDrawer({
   onRemove,
   onCheckout,
 }: CartDrawerProps) {
-  const { money } = useCurrency();
   return (
     <AnimatePresence>
       {open && (
@@ -54,7 +52,6 @@ export function CartDrawer({
                   {totals.itemCount}
                 </span>
               </div>
-              <CurrencySelect className="ml-auto mr-2 rounded-full border border-[#E2D4CB] px-3 py-2" />
               <button
                 type="button"
                 onClick={onClose}
@@ -75,7 +72,7 @@ export function CartDrawer({
                   <span>
                     Add{' '}
                     <span className="font-bold text-[#7856A6] tabular-nums">
-                      {money(totals.remainingForFreeDelivery)}
+                      {formatPrice(totals.remainingForFreeDelivery)}
                     </span>{' '}
                     more for free delivery
                   </span>
@@ -153,7 +150,7 @@ export function CartDrawer({
                         </div>
 
                         <p className="text-xs font-medium text-[#7C708B] tabular-nums">
-                          {money(product.price)} each
+                          {formatPrice(product.price)} each
                         </p>
 
                         <div className="mt-auto flex items-center justify-between pt-2">
@@ -181,7 +178,7 @@ export function CartDrawer({
                           </div>
 
                           <span className="font-display text-sm font-bold text-[#261F2E] tabular-nums">
-                            {money(lineTotal)}
+                            {formatPrice(lineTotal)}
                           </span>
                         </div>
                       </div>
@@ -199,19 +196,19 @@ export function CartDrawer({
                   <div className="flex justify-between text-[#685D75]">
                     <span>Subtotal</span>
                     <span className="font-semibold text-[#261F2E] tabular-nums">
-                      {money(totals.subtotal)}
+                      {formatPrice(totals.subtotal)}
                     </span>
                   </div>
                   <div className="flex justify-between text-[#685D75]">
                     <span>Delivery</span>
                     <span className="font-semibold text-[#261F2E] tabular-nums">
-                      {totals.deliveryFee === 0 ? 'Free' : money(totals.deliveryFee)}
+                      {totals.deliveryFee === 0 ? 'Free' : formatPrice(totals.deliveryFee)}
                     </span>
                   </div>
                   <div className="flex justify-between border-t border-[#F4EAF0] pt-2.5 text-base font-bold text-[#261F2E]">
                     <span>Total</span>
                     <span className="font-display text-xl tabular-nums">
-                      {money(totals.total)}
+                      {formatPrice(totals.total)}
                     </span>
                   </div>
                 </div>

@@ -1,7 +1,7 @@
-import { useCurrency } from '../utils/currency';
 import { motion } from 'framer-motion';
 import { ArrowRight, HeartHandshake, ShieldCheck, Sparkles, Star, Truck } from 'lucide-react';
 import { BRAND_PHOTOS } from '../utils/productImages';
+import { formatPrice } from '../utils/storeLogic';
 import { PawMark } from './ProductArt';
 
 interface HeroSectionProps {
@@ -12,19 +12,18 @@ interface HeroSectionProps {
 const MARQUEE_ITEMS = [
   'Vet-Checked Formulas',
   'Freshly Sealed Daily',
-  'Delivered in 48 Hours',
+  'Free Delivery Over $50',
   'Pawsome Toys & Beds',
-  'Secure Payments',
+  'COD & Instant Transfers',
   'Loved by Happy Homes',
 ];
 
 export function HeroSection({ freeDeliveryThreshold, onNavigate }: HeroSectionProps) {
-  const { money } = useCurrency();
   const trustItems = [
     {
       icon: Truck,
-      title: 'Secure 48h Delivery',
-      sub: `Free over ${money(freeDeliveryThreshold)}`,
+      title: 'Fast Local Delivery',
+      sub: `Free over ${formatPrice(freeDeliveryThreshold)}`,
     },
     {
       icon: ShieldCheck,
@@ -39,7 +38,7 @@ export function HeroSection({ freeDeliveryThreshold, onNavigate }: HeroSectionPr
     {
       icon: HeartHandshake,
       title: 'Easy Payments',
-      sub: 'Bank, card & wallet transfer',
+      sub: 'COD, Bank, JazzCash & Easypaisa',
     },
   ];
 
@@ -136,7 +135,7 @@ export function HeroSection({ freeDeliveryThreshold, onNavigate }: HeroSectionPr
                 <strong className="font-bold text-[#211528] tabular-nums">4.9</strong> rating
               </span>
               <span className="text-[#CBBAD2]">·</span>
-              <span>Secure payments</span>
+              <span>COD &amp; instant wallets</span>
             </div>
           </motion.div>
 
@@ -185,7 +184,7 @@ export function HeroSection({ freeDeliveryThreshold, onNavigate }: HeroSectionPr
               >
                 <span className="h-2.5 w-2.5 rounded-full bg-[#2E8B64] animate-paw-pulse" />
                 <span className="font-playful text-xs font-semibold text-[#211528]">
-                  48h Doorstep Delivery
+                  Fresh Dispatch Today
                 </span>
               </motion.div>
 
@@ -200,7 +199,7 @@ export function HeroSection({ freeDeliveryThreshold, onNavigate }: HeroSectionPr
                 <div className="flex items-center gap-2 rounded-2xl bg-white/95 px-3 py-2.5 shadow-xs ring-1 ring-[#EDE2DA]">
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#2E8B64] animate-paw-pulse" />
                   <span className="font-playful text-xs font-semibold text-[#211528]">
-                    48h Delivery
+                    24h Dispatch
                   </span>
                 </div>
               </div>
@@ -220,7 +219,7 @@ export function HeroSection({ freeDeliveryThreshold, onNavigate }: HeroSectionPr
                   </div>
                 </div>
                 <span className="hidden rounded-full bg-[#E7F6EF] px-3 py-1 font-playful text-[11px] font-semibold uppercase tracking-wider text-[#2E8B64] sm:inline">
-                  48h Delivery
+                  24h Dispatch
                 </span>
               </div>
             </div>

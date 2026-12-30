@@ -197,7 +197,7 @@ export function StoryAndReviews({ onNavigate }: { onNavigate: (hash: string) => 
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email address"
+                placeholder="you@example.com"
                 aria-label="Email address"
                 className="h-12 flex-1 rounded-full border border-white/20 bg-white px-5 text-sm text-[#211528] placeholder:text-[#8E819E] focus:outline-none focus:ring-2 focus:ring-[#F6C453]"
               />

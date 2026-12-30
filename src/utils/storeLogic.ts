@@ -8,7 +8,8 @@ import type {
 } from '../types/store';
 
 export const ALLOWED_PAYMENT_METHODS: readonly PaymentMethod[] = [
-  'Bank / Card Transfer',
+  'COD',
+  'Bank Transfer',
   'JazzCash',
   'Easypaisa',
 ];
@@ -122,28 +123,13 @@ export function filterAndSortProducts(
   return sorted;
 }
 
-export const DELIVERY_HOURS = 48;
-
-/** Largest receipt the server accepts, measured on the base64 data URL. */
-export const MAX_RECEIPT_CHARS = 2_000_000;
-
-export function isValidReceipt(dataUrl: string): boolean {
-  if (dataUrl.length > MAX_RECEIPT_CHARS) return false;
-  // The base64 prefix must match the real file signature, not just the MIME label.
-  return /^data:image\/(jpeg;base64,\/9j\/|png;base64,iVBORw0KGgo|webp;base64,UklGR)[A-Za-z0-9+/]+=*$/.test(dataUrl);
-}
-
 export interface OrderValidationInput {
   name: string;
-  email: string;
   phone: string;
-  address: string;
-  area: string;
   city: string;
-  state: string;
-  country: string;
+  address: string;
   payment: string;
-  receipt: string;
+  txn?: string;
   items: Array<{ id: number; qty: number }>;
 }
 
@@ -152,20 +138,18 @@ export function validateOrderInput(input: OrderValidationInput): string | null {
     return 'Your cart is empty.';
   }
   if (!input.name.trim()) return 'Full name is required.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim())) {
-    return 'Please enter a valid email address.';
+  if (!input.phone.trim() || input.phone.trim().length < 7) {
+    return 'Please enter a valid phone number.';
   }
-  if (input.phone.replace(/\D/g, '').length < 7) return 'Please enter a valid phone number.';
-  if (input.address.trim().length < 5) return 'Please enter your house / street address.';
-  if (!input.area.trim()) return 'Area is required.';
   if (!input.city.trim()) return 'City is required.';
-  if (!input.state.trim()) return 'State / province is required.';
-  if (!input.country.trim()) return 'Country is required.';
+  if (!input.address.trim() || input.address.trim().length < 6) {
+    return 'Please enter your complete delivery address.';
+  }
   if (!ALLOWED_PAYMENT_METHODS.includes(input.payment as PaymentMethod)) {
     return 'Please select a valid payment method.';
   }
-  if (!isValidReceipt(input.receipt)) {
-    return 'Please upload a clear picture of your payment slip (JPG, PNG or WEBP).';
+  if (input.payment !== 'COD' && !(input.txn || '').trim()) {
+    return 'Please enter your payment transaction ID.';
   }
   for (const item of input.items) {
     if (!Number.isInteger(item.id) || item.id <= 0) return 'Invalid product in cart.';

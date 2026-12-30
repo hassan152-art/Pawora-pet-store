@@ -1,7 +1,7 @@
 {
   "nextProductId": 25,
   "nextUserId": 2,
-  "nextOrderId": 1003,
+  "nextOrderId": 1001,
   "nextSubscriberId": 1,
   "products": [
     {
@@ -13,7 +13,7 @@
       "artKey": "salmon-bag",
       "image": "",
       "price": 29.99,
-      "stock": 39,
+      "stock": 42,
       "active": 1,
       "description": "Grain-free Atlantic salmon recipe enriched with taurine, omega-3s, and vitamins for a glossy coat and happy purrs.",
       "weight": "2 kg",
@@ -382,76 +382,7 @@
       "created": "2026-12-25T22:36:48.995Z"
     }
   ],
-  "orders": [
-    {
-      "id": 1002,
-      "name": "Hassan Ahmed Siddiqui",
-      "email": "hassanahmedsiddiqui2007@gmail.com",
-      "phone": "+923175722268",
-      "address": "Fb area block-15",
-      "area": "Fb area block-15",
-      "city": "Karachi",
-      "state": "effffv",
-      "postalCode": "74000",
-      "country": "Pakistan",
-      "payment": "Bank / Card Transfer",
-      "token": "fcde3eacdc334960405f98ab25479a34f5210633fb618ba902ef985b6dd98b66",
-      "receiptId": "12b14684c29cca3e09283ac2374d5ba7",
-      "currency": "PKR",
-      "rate": 276.637937,
-      "totalLocal": 16592.74,
-      "subtotal": 59.98,
-      "deliveryFee": 0,
-      "total": 59.98,
-      "status": "Delivered",
-      "pay_status": "Paid",
-      "created": "2026-12-28T22:05:04.138Z",
-      "items": [
-        {
-          "productId": 1,
-          "name": "Salmon Cat Food 2kg",
-          "price": 29.99,
-          "qty": 2,
-          "artKey": "salmon-bag"
-        }
-      ],
-      "approvedAt": "2026-12-28T22:05:19.418Z"
-    },
-    {
-      "id": 1001,
-      "name": "Hassan Ahmed Siddiqui",
-      "email": "hassanahmedsiddiqui2007@gmail.com",
-      "phone": "+923175722268",
-      "address": "Fb area block-15",
-      "area": "Fb area block-15",
-      "city": "Karachi",
-      "state": "herht",
-      "postalCode": "74000",
-      "country": "Pakistan",
-      "payment": "Easypaisa",
-      "token": "d645ae46ec6925c6a260b5fe43ef2ec299bc01e80c38bd6dabe7f3d83d4dc453",
-      "receiptId": "69d2f51c3e3ea6df74fff2b2e6030e20",
-      "currency": "PKR",
-      "rate": 276.637937,
-      "totalLocal": 9676.8,
-      "subtotal": 29.99,
-      "deliveryFee": 4.99,
-      "total": 34.98,
-      "status": "Confirmed",
-      "pay_status": "Paid",
-      "created": "2026-12-28T22:03:48.406Z",
-      "items": [
-        {
-          "productId": 1,
-          "name": "Salmon Cat Food 2kg",
-          "price": 29.99,
-          "qty": 1,
-          "artKey": "salmon-bag"
-        }
-      ],
-      "approvedAt": "2026-12-28T22:05:34.671Z"
-    }
-  ],
+  "orders": [],
   "settings": {
     "bank": "HBL · Account: Pawora Pet Store · PK00 HABB 0000 0000 0000 00",
     "jazz": "0300-0000000 · Account Title: Pawora Pet Store",
@@ -460,5 +391,15 @@
     "deliveryFee": 4.99
   },
   "newsletter": [],
-  "sessions": []
+  "sessions": [
+    {
+      "token": "4d05f65bd832b1ca9eaa533c2a15448d2b30e7b772fb37577f5334745c14f09c",
+      "userId": 1,
+      "role": "admin",
+      "email": "hassanahmedsiddiqui2007@gmail.com",
+      "name": "Store Owner",
+      "createdAt": 1798238227100,
+      "expiresAt": 1798843027100
+    }
+  ]
 }

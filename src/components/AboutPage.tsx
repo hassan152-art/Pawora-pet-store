@@ -63,7 +63,7 @@ const TIMELINE = [
   {
     year: 'Step 03',
     title: 'Warm Doorstep Delivery',
-    desc: 'Packed neatly and delivered securely to your doorstep within 48 hours of payment approval.',
+    desc: 'Packed neatly and dispatched within 24 hours across major cities with Cash on Delivery and instant wallet checkout.',
   },
   {
     year: 'Step 04',

@@ -1,4 +1,3 @@
-import { useCurrency } from '../utils/currency';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -17,6 +16,7 @@ import {
 } from 'lucide-react';
 import type { Product } from '../types/store';
 import { BRAND_PHOTOS, resolveProductPhoto } from '../utils/productImages';
+import { formatPrice } from '../utils/storeLogic';
 import { AnimatedCounter, Reveal, StaggerGrid, StaggerItem } from './MotionPrimitives';
 import { PawMark } from './ProductArt';
 
@@ -140,7 +140,6 @@ interface BundlesShowcaseProps {
 }
 
 export function BundlesShowcase({ products, onAddBundle, onNavigate }: BundlesShowcaseProps) {
-  const { money } = useCurrency();
   const catFood = products.find((p) => p.category === 'cat' && p.sub === 'food');
   const catCare = products.find((p) => p.category === 'cat' && p.sub === 'care');
   const catAcc = products.find((p) => p.category === 'cat' && p.sub === 'accessories');
@@ -214,7 +213,7 @@ export function BundlesShowcase({ products, onAddBundle, onNavigate }: BundlesSh
                     </span>
                     {bundle.items.length > 0 && (
                       <span className="font-display text-xl font-bold tabular-nums">
-                        {money(total)}
+                        {formatPrice(total)}
                       </span>
                     )}
                   </div>
@@ -247,7 +246,7 @@ export function BundlesShowcase({ products, onAddBundle, onNavigate }: BundlesSh
                             <div className="min-w-0">
                               <p className="truncate text-xs font-bold">{item.name}</p>
                               <p className={`text-[11px] tabular-nums ${bundle.id === 'dog-kit' ? 'text-[#E7DCF2]' : 'text-[#6B5A76]'}`}>
-                                {money(item.price)}
+                                {formatPrice(item.price)}
                               </p>
                             </div>
                           </div>
@@ -316,7 +315,7 @@ export function StatsAndStepsSection({ onNavigate }: { onNavigate: (hash: string
       num: '03',
       icon: Truck,
       title: 'Delivered Your Way',
-      desc: 'Secure delivery: your parcel reaches your doorstep safely within 48 hours.',
+      desc: 'Pay with Cash on Delivery, Bank Transfer, JazzCash, or Easypaisa with live order status.',
     },
   ];
 
@@ -384,7 +383,7 @@ export function StatsAndStepsSection({ onNavigate }: { onNavigate: (hash: string
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 ring-1 ring-[#EDE2DA]">
             <Clock className="h-4 w-4 text-[#4C2A6E]" />
-            48h Secure Delivery
+            24h Dispatch Window
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 ring-1 ring-[#EDE2DA]">
             <CheckCircle2 className="h-4 w-4 text-[#C94D71]" />

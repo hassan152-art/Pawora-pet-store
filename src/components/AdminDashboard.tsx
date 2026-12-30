@@ -37,10 +37,8 @@ import type {
   SubCategory,
 } from '../types/store';
 import { resolveProductPhoto } from '../utils/productImages';
-import { formatMoney } from '../utils/currency';
 import { formatPrice, isValidImageUrl } from '../utils/storeLogic';
 import { ART_KEY_OPTIONS, PawMark, ProductArt } from './ProductArt';
-import { OrderReview } from './OrderReview';
 
 interface AdminDashboardProps {
   user: PublicUser | null;
@@ -53,7 +51,7 @@ interface AdminDashboardProps {
 type AdminTab = 'overview' | 'products' | 'orders' | 'customers' | 'settings' | 'subscribers';
 
 const ORDER_STATUSES: OrderStatus[] = ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'];
-const PAY_STATUSES: PayStatus[] = ['Unpaid', 'Paid', 'Rejected'];
+const PAY_STATUSES: PayStatus[] = ['Unpaid', 'Paid'];
 
 const STATUS_STYLE: Record<OrderStatus, { pill: string; bar: string }> = {
   Pending: { pill: 'bg-[#FFF3DC] text-[#B47209]', bar: 'bg-[#F0A824]' },
@@ -62,9 +60,6 @@ const STATUS_STYLE: Record<OrderStatus, { pill: string; bar: string }> = {
   Delivered: { pill: 'bg-[#E7F6EF] text-[#2E8B64]', bar: 'bg-[#2E8B64]' },
   Cancelled: { pill: 'bg-[#FCE6EC] text-[#B83B5E]', bar: 'bg-[#E86F8F]' },
 };
-
-const fullAddress = (o: Order) =>
-  [o.address, o.area, o.city, o.state, o.postalCode, o.country].filter(Boolean).join(', ');
 
 export function AdminDashboard({
   user,
@@ -156,14 +151,6 @@ export function AdminDashboard({
       void loadAll();
     }
   }, [isAdmin, loadAll]);
-
-  useEffect(() => {
-    if (!isAdmin || tab !== 'orders') return;
-    const timer = window.setInterval(() => {
-      api.getAdminOrders().then(setOrders, () => {});
-    }, 20000);
-    return () => window.clearInterval(timer);
-  }, [isAdmin, tab]);
 
   const filteredProducts = useMemo(() => {
     const q = productQuery.trim().toLowerCase();
@@ -1179,14 +1166,12 @@ export function AdminDashboard({
                         </div>
 
                         <p className="mt-1.5 text-xs text-[#6B5A76]">
-                          {o.email}
-                          <br />
-                          {fullAddress(o)}
+                          {o.address}, {o.city}
                         </p>
                         <p className="mt-1 text-xs font-semibold text-[#4C2A6E]">
-                          {o.payment} · Customer pays {formatMoney(o.totalLocal, o.currency)}
+                          {o.payment}
+                          {o.txn ? ` · TXN: ${o.txn}` : ''}
                         </p>
-                        <OrderReview order={o} onDecide={(patch) => handleOrderPatch(o.id, patch)} />
 
                         <ul className="mt-2.5 space-y-0.5 border-t border-[#EDE2DA] pt-2 text-xs text-[#5C5169]">
                           {o.items.map((it, idx) => (
@@ -1264,15 +1249,15 @@ export function AdminDashboard({
                               <p className="font-semibold text-[#211528]">
                                 {o.name} · {o.phone}
                               </p>
-                              <p className="text-xs text-[#6B5A76]">{o.email}</p>
-                              <p className="text-xs text-[#6B5A76]">{fullAddress(o)}</p>
+                              <p className="text-xs text-[#6B5A76]">
+                                {o.address}, {o.city}
+                              </p>
                             </td>
                             <td className="py-3">
                               <p>{o.payment}</p>
-                              <p className="text-xs text-[#4C2A6E] tabular-nums">
-                                Pays {formatMoney(o.totalLocal, o.currency)}
-                              </p>
-                              <OrderReview order={o} onDecide={(patch) => handleOrderPatch(o.id, patch)} />
+                              {o.txn && (
+                                <p className="text-xs text-[#4C2A6E] tabular-nums">TXN: {o.txn}</p>
+                              )}
                             </td>
                             <td className="py-3 font-bold tabular-nums">{formatPrice(o.total)}</td>
                             <td className="py-3">
@@ -1332,7 +1317,7 @@ export function AdminDashboard({
               </h2>
               {customers.length === 0 ? (
                 <p className="mt-4 rounded-2xl bg-[#FDF9F5] py-10 text-center text-sm text-[#6B5A76]">
-                  No customers yet.
+                  No registered customers yet.
                 </p>
               ) : (
                 <>
@@ -1404,13 +1389,13 @@ export function AdminDashboard({
                   Payment &amp; Delivery Settings
                 </h2>
                 <p className="text-xs text-[#6B5A76]">
-                  Customers send money to these accounts. Put your real details here; leave a box empty to hide that method.
+                  These instructions appear live during customer checkout.
                 </p>
               </div>
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-[#4F445C]">
-                  Bank / Card Account Details
+                  Bank Transfer Instructions
                 </label>
                 <textarea
                   rows={2}

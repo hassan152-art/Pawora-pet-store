@@ -8,7 +8,6 @@ import type {
   PublicUser,
   StoreConfig,
   StoreSettings,
-  TrackedOrder,
 } from '../types/store';
 
 // In-memory session token (never persisted to localStorage)
@@ -66,6 +65,15 @@ export const api = {
   getConfig: () => apiRequest<StoreConfig>('/api/config'),
   getMe: () => apiRequest<{ user: PublicUser | null }>('/api/me'),
 
+  signup: async (payload: { name: string; email: string; phone: string; password: string }) => {
+    const res = await apiRequest<{ user: PublicUser; token: string }>('/api/signup', {
+      method: 'POST',
+      body: payload,
+    });
+    setAuthToken(res.token);
+    return res.user;
+  },
+
   login: async (payload: { email: string; password: string }) => {
     const res = await apiRequest<{ user: PublicUser; token: string }>('/api/login', {
       method: 'POST',
@@ -94,29 +102,19 @@ export const api = {
 
   createOrder: (payload: {
     name: string;
-    email: string;
     phone: string;
-    address: string;
-    area: string;
     city: string;
-    state: string;
-    postalCode: string;
-    country: string;
+    address: string;
     payment: string;
-    receipt: string;
-    currency: string;
+    txn: string;
     items: Array<{ id: number; qty: number }>;
   }) =>
-    apiRequest<{ order: TrackedOrder; token: string }>('/api/orders', {
+    apiRequest<{ id: number; order: Order }>('/api/orders', {
       method: 'POST',
       body: payload,
     }),
 
-  trackOrder: (id: number, token: string) =>
-    apiRequest<TrackedOrder>(`/api/track/${id}`, { method: 'POST', body: { token } }),
-  resendReceipt: (id: number, token: string, receipt: string) =>
-    apiRequest<TrackedOrder>(`/api/track/${id}/receipt`, { method: 'POST', body: { token, receipt } }),
-  getReceipt: (id: number) => apiRequest<{ receipt: string }>(`/api/admin/orders/${id}/receipt`),
+  getMyOrders: () => apiRequest<Order[]>('/api/my-orders'),
 
   subscribeNewsletter: (email: string) =>
     apiRequest<{ ok: boolean; alreadySubscribed?: boolean }>('/api/newsletter', {

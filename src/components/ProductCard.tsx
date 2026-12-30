@@ -1,10 +1,9 @@
-import { useCurrency } from '../utils/currency';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, Eye, Plus, Star } from 'lucide-react';
 import type { Product } from '../types/store';
 import { resolveProductPhoto } from '../utils/productImages';
-import { isValidImageUrl } from '../utils/storeLogic';
+import { formatPrice, isValidImageUrl } from '../utils/storeLogic';
 import { ProductArt } from './ProductArt';
 
 interface ProductCardProps {
@@ -14,7 +13,6 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, onAdd, onQuickView }: ProductCardProps) {
-  const { money } = useCurrency();
   const [justAdded, setJustAdded] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -108,7 +106,7 @@ export function ProductCard({ product, onAdd, onQuickView }: ProductCardProps) {
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
           <div>
             <p className="font-display text-xl font-extrabold text-[#211528] tabular-nums">
-              {money(product.price)}
+              {formatPrice(product.price)}
             </p>
             {outOfStock ? (
               <p className="text-[11px] font-semibold text-[#C94D71]">Out of stock</p>

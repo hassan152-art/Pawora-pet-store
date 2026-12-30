@@ -103,19 +103,23 @@ test('filterAndSortProducts filters by category, subcategory, search query, and 
   );
 });
 
-test('validateOrderInput needs email, full address and a real payment slip', () => {
-  const ok = {
-    name: 'Ayesha Khan', email: 'a@example.com', phone: '0300-1234567',
-    address: 'House 12, Street 4', area: 'Gulshan', city: 'Karachi', state: 'Sindh',
-    country: 'Pakistan', payment: 'JazzCash', receipt: 'data:image/jpeg;base64,/9j/AAAA',
+test('validateOrderInput requires transaction ID for non-COD methods', () => {
+  const base = {
+    name: 'Sara Khan',
+    phone: '03001234567',
+    city: 'Lahore',
+    address: 'House 12, Street 4',
     items: [{ id: 1, qty: 1 }],
   };
-  assert.equal(validateOrderInput(ok), null);
-  assert.match(validateOrderInput({ ...ok, email: 'nope' }) || '', /email/i);
-  assert.match(validateOrderInput({ ...ok, area: '' }) || '', /area/i);
-  assert.match(validateOrderInput({ ...ok, receipt: '' }) || '', /slip/i);
-  assert.match(validateOrderInput({ ...ok, receipt: 'data:image/jpeg;base64,PHN2Zz4=' }) || '', /slip/i);
-  assert.match(validateOrderInput({ ...ok, payment: 'COD' }) || '', /payment method/i);
+  assert.equal(validateOrderInput({ ...base, payment: 'COD' }), null);
+  assert.match(
+    validateOrderInput({ ...base, payment: 'JazzCash' }) || '',
+    /transaction ID/i
+  );
+  assert.equal(
+    validateOrderInput({ ...base, payment: 'JazzCash', txn: 'TXN-8842' }),
+    null
+  );
 });
 
 test('isValidImageUrl and validateProductInput reject unsafe schemes', () => {
