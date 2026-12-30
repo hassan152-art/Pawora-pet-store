@@ -1,18 +1,14 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
-import { Menu, ShoppingBag, Sparkles, User, X } from 'lucide-react';
-import type { PublicUser } from '../types/store';
-import { formatPrice } from '../utils/storeLogic';
+import { Menu, ShoppingBag, Sparkles, Package, X } from 'lucide-react';
+import { CurrencySelect, useCurrency } from '../utils/currency';
 
 interface BrandHeaderProps {
   route: string;
   cartCount: number;
-  user: PublicUser | null;
   freeDeliveryThreshold: number;
   onNavigate: (hash: string) => void;
   onOpenCart: () => void;
-  onOpenAuth: () => void;
-  onOpenAccount: () => void;
 }
 
 const NAV_ITEMS = [
@@ -28,13 +24,11 @@ const NAV_ITEMS = [
 export function BrandHeader({
   route,
   cartCount,
-  user,
   freeDeliveryThreshold,
   onNavigate,
   onOpenCart,
-  onOpenAuth,
-  onOpenAccount,
 }: BrandHeaderProps) {
+  const { money } = useCurrency();
   const [promoOpen, setPromoOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { scrollYProgress } = useScroll();
@@ -74,9 +68,9 @@ export function BrandHeader({
               <p className="min-w-0 truncate">
                 Free delivery over{' '}
                 <span className="font-bold text-[#F6C453] tabular-nums">
-                  {formatPrice(freeDeliveryThreshold)}
+                  {money(freeDeliveryThreshold)}
                 </span>
-                <span className="hidden sm:inline"> · COD, Bank Transfer, JazzCash &amp; Easypaisa</span>
+                <span className="hidden sm:inline"> · Secure delivery in 48 hours</span>
               </p>
               <button
                 type="button"
@@ -140,18 +134,17 @@ export function BrandHeader({
 
           {/* Zone 3: Account & Cart */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <CurrencySelect className="h-9 rounded-full border border-[#E2D4CB] bg-white px-2.5 text-[#211528] sm:h-10" />
             <motion.button
               type="button"
               whileHover={{ y: -1 }}
               whileTap={{ scale: 0.96 }}
-              onClick={user ? onOpenAccount : onOpenAuth}
-              aria-label={user ? 'My account' : 'Sign in'}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E2D4CB] bg-white px-2.5 text-sm font-semibold text-[#211528] shadow-xs transition hover:border-[#4C2A6E]/35 hover:bg-[#F2ECF8] sm:h-10 sm:gap-2 sm:px-3.5"
+              onClick={() => handleLink('#/track')}
+              aria-label="Track order"
+              className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E2D4CB] bg-white px-2.5 text-sm font-semibold text-[#211528] shadow-xs transition hover:border-[#4C2A6E]/35 hover:bg-[#F2ECF8] sm:inline-flex sm:h-10 sm:gap-2 sm:px-3.5"
             >
-              <User className="h-4 w-4 text-[#4C2A6E]" />
-              <span className="hidden sm:inline">
-                {user ? user.name.split(' ')[0] : 'Sign In'}
-              </span>
+              <Package className="h-4 w-4 text-[#4C2A6E]" />
+              <span>Track</span>
             </motion.button>
 
             <motion.button
@@ -225,14 +218,12 @@ export function BrandHeader({
                   <button
                     type="button"
                     onClick={() => {
-                      setMobileOpen(false);
-                      if (user) onOpenAccount();
-                      else onOpenAuth();
+                      handleLink('#/track');
                     }}
                     className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-[#E2D4CB] bg-white px-4 text-sm font-bold text-[#211528]"
                   >
-                    <User className="h-4 w-4 text-[#4C2A6E]" />
-                    {user ? user.name.split(' ')[0] : 'Sign In / Join'}
+                    <Package className="h-4 w-4 text-[#4C2A6E]" />
+                    Track Order
                   </button>
                   <button
                     type="button"

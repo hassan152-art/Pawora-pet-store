@@ -3,9 +3,7 @@ import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { ArrowRight, ArrowUp, CheckCircle2 } from 'lucide-react';
 import { api } from './api/client';
 import { AboutPage } from './components/AboutPage';
-import { AccountModal } from './components/AccountModal';
 import { AdminDashboard } from './components/AdminDashboard';
-import { AuthModal } from './components/AuthModal';
 import { BrandHeader } from './components/BrandHeader';
 import { CareGuidePage } from './components/CareGuidePage';
 import { CartDrawer } from './components/CartDrawer';
@@ -25,6 +23,7 @@ import { PetCategories } from './components/PetCategories';
 import { ProductCard } from './components/ProductCard';
 import { ProductModal } from './components/ProductModal';
 import { StoryAndReviews } from './components/StoryAndReviews';
+import { TrackPage } from './components/TrackPage';
 import type {
   PetCategory,
   Product,
@@ -66,13 +65,19 @@ function readInitialCart(): Record<number, number> {
 }
 
 interface ParsedRoute {
-  view: 'home' | 'catalog' | 'about' | 'care-guide' | 'contact' | 'admin';
+  view: 'home' | 'catalog' | 'about' | 'care-guide' | 'contact' | 'admin' | 'track';
+  orderId?: number;
+  token?: string;
   pet: PetCategory | 'all';
   sub: SubCategory | 'all';
 }
 
 function parseRoute(hash: string): ParsedRoute {
   const clean = hash.replace(/^#\/?/, '').toLowerCase();
+  const track = clean.match(/^track(?:\/(\d+)\/([a-f0-9]+))?$/);
+  if (track) {
+    return { view: 'track', pet: 'all', sub: 'all', orderId: Number(track[1]) || undefined, token: track[2] };
+  }
   if (clean === 'admin') return { view: 'admin', pet: 'all', sub: 'all' };
   if (clean === 'about') return { view: 'about', pet: 'all', sub: 'all' };
   if (clean === 'care-guide' || clean === 'guides' || clean === 'blog') {
@@ -122,9 +127,6 @@ export default function App() {
 
   // Modals & drawers
   const [cartOpen, setCartOpen] = useState(false);
-  const [authOpen, setAuthOpen] = useState(false);
-  const [pendingCheckout, setPendingCheckout] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [quickView, setQuickView] = useState<Product | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -176,15 +178,11 @@ export default function App() {
       if (e.key !== 'Escape') return;
       if (quickView) setQuickView(null);
       else if (checkoutOpen) setCheckoutOpen(false);
-      else if (accountOpen) setAccountOpen(false);
-      else if (authOpen) {
-        setAuthOpen(false);
-        setPendingCheckout(false);
-      } else if (cartOpen) setCartOpen(false);
+      else if (cartOpen) setCartOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [quickView, checkoutOpen, accountOpen, authOpen, cartOpen]);
+  }, [quickView, checkoutOpen, cartOpen]);
 
   useEffect(() => {
     try {
@@ -288,29 +286,7 @@ export default function App() {
 
   const handleStartCheckout = () => {
     setCartOpen(false);
-    if (!user) {
-      setPendingCheckout(true);
-      setAuthOpen(true);
-      return;
-    }
     setCheckoutOpen(true);
-  };
-
-  const handleAuthSuccess = (signedInUser: PublicUser) => {
-    setUser(signedInUser);
-    setAuthOpen(false);
-    showToast(`Welcome, ${signedInUser.name.split(' ')[0]}!`);
-    if (pendingCheckout && cartTotals.itemCount > 0) {
-      setPendingCheckout(false);
-      setCheckoutOpen(true);
-    }
-  };
-
-  const handleLogout = async () => {
-    await api.logout();
-    setUser(null);
-    setAccountOpen(false);
-    showToast('Signed out.');
   };
 
   if (route.view === 'admin') {
@@ -336,15 +312,9 @@ export default function App() {
         <BrandHeader
           route={hash}
           cartCount={cartTotals.itemCount}
-          user={user}
           freeDeliveryThreshold={config.freeDeliveryThreshold}
           onNavigate={navigate}
           onOpenCart={() => setCartOpen(true)}
-          onOpenAuth={() => {
-            setPendingCheckout(false);
-            setAuthOpen(true);
-          }}
-          onOpenAccount={() => setAccountOpen(true)}
         />
 
         <main className="flex-1">
@@ -463,6 +433,10 @@ export default function App() {
 
                 <StoryAndReviews onNavigate={navigate} />
               </PageTransition>
+            ) : route.view === 'track' ? (
+              <PageTransition pageKey="track">
+                <TrackPage id={route.orderId} token={route.token} onNavigate={navigate} />
+              </PageTransition>
             ) : route.view === 'about' ? (
               <PageTransition pageKey="about">
                 <AboutPage onNavigate={navigate} />
@@ -543,33 +517,16 @@ export default function App() {
           onAddQty={handleAddToCart}
         />
 
-        <AuthModal
-          open={authOpen}
-          onClose={() => {
-            setAuthOpen(false);
-            setPendingCheckout(false);
-          }}
-          onSuccess={handleAuthSuccess}
-        />
-
-        <AccountModal
-          open={accountOpen}
-          user={user}
-          onClose={() => setAccountOpen(false)}
-          onLogout={() => void handleLogout()}
-          onOpenAdmin={() => navigate('#admin')}
-        />
-
         <CheckoutModal
           open={checkoutOpen}
-          user={user}
           totals={cartTotals}
           config={config}
+          onNavigate={navigate}
           onClose={() => setCheckoutOpen(false)}
           onOrderPlaced={(order) => {
             setCart({});
             void fetchStorefrontData();
-            showToast(`Order #${order.id} placed!`);
+            showToast(`Order #${order.id} received!`);
           }}
         />
 

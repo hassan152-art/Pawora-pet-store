@@ -1,9 +1,10 @@
+import { useCurrency } from '../utils/currency';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Minus, Plus, ShieldCheck, Star, Truck, X } from 'lucide-react';
 import type { Product } from '../types/store';
 import { resolveProductPhoto } from '../utils/productImages';
-import { formatPrice, isValidImageUrl } from '../utils/storeLogic';
+import { isValidImageUrl } from '../utils/storeLogic';
 import { ProductArt } from './ProductArt';
 
 interface ProductModalProps {
@@ -13,6 +14,7 @@ interface ProductModalProps {
 }
 
 export function ProductModal({ product, onClose, onAddQty }: ProductModalProps) {
+  const { money } = useCurrency();
   const [qty, setQty] = useState(1);
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -103,7 +105,7 @@ export function ProductModal({ product, onClose, onAddQty }: ProductModalProps) 
               </p>
 
               <p className="mt-5 font-display text-3xl font-extrabold text-[#4C2A6E] tabular-nums">
-                {formatPrice(product.price)}
+                {money(product.price)}
               </p>
 
               <div className="mt-4 flex items-center gap-3">
@@ -145,11 +147,11 @@ export function ProductModal({ product, onClose, onAddQty }: ProductModalProps) 
               <div className="mt-5 space-y-1.5 border-t border-[#F4EAF0] pt-4 text-xs text-[#685D75]">
                 <p className="flex items-center gap-2">
                   <Truck className="h-4 w-4 text-[#7856A6]" />
-                  Dispatched fresh within 24 hours
+                  Secure doorstep delivery within 48 hours
                 </p>
                 <p className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-[#7856A6]" />
-                  COD, Bank Transfer, JazzCash &amp; Easypaisa accepted
+                  Secure payment, verified before dispatch
                 </p>
               </div>
             </div>

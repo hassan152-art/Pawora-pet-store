@@ -1,8 +1,8 @@
 export type PetCategory = 'cat' | 'dog';
 export type SubCategory = 'food' | 'care' | 'accessories';
-export type PaymentMethod = 'COD' | 'Bank Transfer' | 'JazzCash' | 'Easypaisa';
+export type PaymentMethod = 'Bank / Card Transfer' | 'JazzCash' | 'Easypaisa';
 export type OrderStatus = 'Pending' | 'Confirmed' | 'Shipped' | 'Delivered' | 'Cancelled';
-export type PayStatus = 'Unpaid' | 'Paid';
+export type PayStatus = 'Unpaid' | 'Paid' | 'Rejected';
 export type UserRole = 'customer' | 'admin';
 
 export type ProductArtKey =
@@ -68,13 +68,24 @@ export interface OrderItem {
 
 export interface Order {
   id: number;
-  user_id: number;
   name: string;
+  email: string;
   phone: string;
   address: string;
+  area: string;
   city: string;
+  state: string;
+  postalCode: string;
+  country: string;
   payment: PaymentMethod;
-  txn: string;
+  /** Random key that lets the guest who ordered track this order. */
+  token: string;
+  receiptId: string;
+  /** Currency the customer saw, with the rate locked at order time. */
+  currency: string;
+  rate: number;
+  totalLocal: number;
+  approvedAt?: string;
   subtotal: number;
   deliveryFee: number;
   total: number;
@@ -130,3 +141,11 @@ export interface CartTotals {
 }
 
 export type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'name-asc';
+
+/** What a guest may see about their own order. */
+export type TrackedOrder = Omit<Order, 'token' | 'receiptId'>;
+
+export interface ExchangeRates {
+  base: 'USD';
+  rates: Record<string, number>;
+}

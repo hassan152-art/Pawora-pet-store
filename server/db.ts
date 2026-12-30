@@ -1,6 +1,8 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { MongoClient, type Db } from 'mongodb';
 import type {
   NewsletterSubscriber,
   Order,
@@ -40,7 +42,7 @@ const DB_DIR = IS_VERCEL
 const DB_FILE = path.join(DB_DIR, 'pawora-db.json');
 
 const SEED_SETTINGS: StoreSettings = {
-  bank: 'HBL · Account: Pawora Pet Store · PK00 HABB 0000 0000 0000 00',
+  bank: 'HBL · Account Title: Pawora Pet Store · PK00 HABB 0000 0000 0000 00',
   jazz: '0300-0000000 · Account Title: Pawora Pet Store',
   easy: '0345-0000000 · Account Title: Pawora Pet Store',
   freeDeliveryThreshold: 50,
@@ -439,6 +441,87 @@ function createDefaultState(): DatabaseState {
 
 let cachedDb: DatabaseState | null = null;
 
+// With MONGODB_URI set, the whole store lives in one MongoDB document (receipts
+// in their own collection). Without it, a local JSON file is used.
+const MONGO_URI = process.env.MONGODB_URI || '';
+let mongo: Promise<Db> | null = null;
+let version = 0;
+let dirty = false;
+
+function mongoDb(): Promise<Db> {
+  mongo ??= new MongoClient(MONGO_URI, { serverSelectionTimeoutMS: 6000 })
+    .connect()
+    .then((client) => client.db(process.env.MONGODB_DB || 'pawora'))
+    .catch((err) => {
+      mongo = null;
+      throw err;
+    });
+  return mongo;
+}
+
+type StateDoc = { _id: string; version: number; state: DatabaseState };
+
+/** Vercel's disk is temporary, so orders are only safe there with MongoDB. */
+export function storageIsDurable(): boolean {
+  return Boolean(MONGO_URI) || !IS_VERCEL;
+}
+
+export async function refreshStore(): Promise<void> {
+  if (!MONGO_URI) return;
+  const col = (await mongoDb()).collection<StateDoc>('store');
+  let doc = await col.findOne({ _id: 'main' });
+  if (!doc) {
+    await col.updateOne(
+      { _id: 'main' },
+      { $setOnInsert: { version: 1, state: createDefaultState() } },
+      { upsert: true }
+    );
+    doc = await col.findOne({ _id: 'main' });
+  }
+  cachedDb = doc!.state;
+  version = doc!.version;
+  dirty = false;
+}
+
+export function hasPendingWrite(): boolean {
+  return dirty;
+}
+
+/** Writes changes back; fails if another server instance saved in between. */
+export async function flushStore(): Promise<void> {
+  if (!dirty || !cachedDb) return;
+  dirty = false;
+  const col = (await mongoDb()).collection<StateDoc>('store');
+  const result = await col.updateOne(
+    { _id: 'main', version },
+    { $set: { state: cachedDb, version: version + 1 } }
+  );
+  if (result.matchedCount !== 1) throw new Error('Store changed, please retry.');
+  version += 1;
+}
+
+export async function saveReceipt(dataUrl: string): Promise<string> {
+  const id = crypto.randomBytes(16).toString('hex');
+  if (MONGO_URI) {
+    await (await mongoDb()).collection<{ _id: string; data: string }>('receipts').insertOne({ _id: id, data: dataUrl });
+  } else {
+    const dir = path.join(DB_DIR, 'receipts');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, id), dataUrl, 'utf8');
+  }
+  return id;
+}
+
+export async function readReceipt(id: string): Promise<string | null> {
+  if (!/^[a-f0-9]{32}$/.test(id)) return null;
+  if (MONGO_URI) {
+    const doc = await (await mongoDb()).collection<{ _id: string; data: string }>('receipts').findOne({ _id: id });
+    return doc?.data ?? null;
+  }
+  const file = path.join(DB_DIR, 'receipts', id);
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+}
+
 function ensureDir(): void {
   if (!fs.existsSync(DB_DIR)) {
     fs.mkdirSync(DB_DIR, { recursive: true });
@@ -447,6 +530,7 @@ function ensureDir(): void {
 
 export function loadDb(): DatabaseState {
   if (cachedDb) return cachedDb;
+  if (MONGO_URI) throw new Error('Store not loaded yet.');
   ensureDir();
   if (fs.existsSync(DB_FILE)) {
     try {
@@ -482,6 +566,11 @@ export function saveDb(db: DatabaseState): void {
   // Prune expired sessions before persisting
   const now = Date.now();
   db.sessions = db.sessions.filter((s) => s.expiresAt > now);
+  if (MONGO_URI) {
+    cachedDb = db;
+    dirty = true;
+    return;
+  }
   try {
     ensureDir();
     const tmpFile = `${DB_FILE}.${process.pid}.${Date.now()}.tmp`;

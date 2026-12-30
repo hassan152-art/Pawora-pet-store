@@ -1,8 +1,8 @@
+import { useCurrency } from '../utils/currency';
 import { useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
-  Banknote,
   Building2,
   CheckCircle2,
   ChevronDown,
@@ -15,7 +15,6 @@ import {
   Smartphone,
   Truck,
 } from 'lucide-react';
-import { formatPrice } from '../utils/storeLogic';
 import { Reveal, StaggerGrid, StaggerItem } from './MotionPrimitives';
 import { PawMark } from './ProductArt';
 
@@ -29,11 +28,11 @@ interface ContactPageProps {
 const FAQS = [
   {
     q: 'How fast do you deliver across Pakistan?',
-    a: 'All in-stock items are inspected, sealed, and dispatched within 24 hours. Major cities like Lahore, Karachi, and Islamabad typically receive orders in 1–3 working days.',
+    a: 'All in-stock items are inspected, sealed and delivered to your doorstep within 48 hours of payment approval.',
   },
   {
     q: 'Which payment methods are accepted?',
-    a: 'You can pay with Cash on Delivery (COD), direct Bank Transfer, JazzCash, or Easypaisa. For wallet and bank transfers, just enter your transaction reference ID during checkout.',
+    a: 'Send the payment by bank / card transfer or mobile wallet to the account shown at checkout, then upload a picture of your slip. We verify it and approve your order.',
   },
   {
     q: 'How do I unlock free doorstep delivery?',
@@ -41,7 +40,7 @@ const FAQS = [
   },
   {
     q: 'Can I track my past and current orders?',
-    a: 'Yes! Sign in with the email you used at checkout and open your Account modal to view live order statuses (Pending, Confirmed, Shipped, Delivered) and payment verification.',
+    a: 'Yes. Tap Track Order to see your payment approval and delivery status. No account is needed.',
   },
   {
     q: 'What if an item arrives damaged or opened?',
@@ -57,6 +56,7 @@ export function ContactPage({
   onNavigate,
   onNotify,
 }: ContactPageProps) {
+  const { money } = useCurrency();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [topic, setTopic] = useState('Order Help');
@@ -135,7 +135,7 @@ export function ContactPage({
               icon: Clock,
               title: 'Dispatch Speed',
               value: 'Within 24 Hours',
-              sub: `Free over ${formatPrice(freeDeliveryThreshold)}`,
+              sub: `Free over ${money(freeDeliveryThreshold)}`,
               bg: 'bg-[#FFF3DC] text-[#B47209]',
             },
           ].map((card) => {
@@ -218,7 +218,6 @@ export function ContactPage({
                           required
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          placeholder="Ayesha Khan"
                           className="h-11 w-full rounded-xl border border-[#E2D4CB] bg-[#FDF9F5] px-4 text-sm focus:border-[#4C2A6E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4C2A6E]/15"
                         />
                       </div>
@@ -231,7 +230,6 @@ export function ContactPage({
                           required
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="you@example.com"
                           className="h-11 w-full rounded-xl border border-[#E2D4CB] bg-[#FDF9F5] px-4 text-sm focus:border-[#4C2A6E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4C2A6E]/15"
                         />
                       </div>
@@ -289,10 +287,10 @@ export function ContactPage({
               <h3 className="mt-3 font-display text-2xl font-bold">Delivery Zones</h3>
               <p className="mt-1.5 text-sm text-[#E7DCF2]">
                 Standard delivery is{' '}
-                <strong className="text-white tabular-nums">{formatPrice(deliveryFee)}</strong> —
+                <strong className="text-white tabular-nums">{money(deliveryFee)}</strong> —
                 automatically free on orders over{' '}
                 <strong className="text-[#F6C453] tabular-nums">
-                  {formatPrice(freeDeliveryThreshold)}
+                  {money(freeDeliveryThreshold)}
                 </strong>
                 .
               </p>
@@ -312,8 +310,7 @@ export function ContactPage({
               <h3 className="font-display text-xl font-bold text-[#211528]">Accepted Payments</h3>
               <div className="mt-4 space-y-3">
                 {[
-                  { icon: Banknote, label: 'Cash on Delivery', sub: 'Pay comfortably when it arrives' },
-                  { icon: Building2, label: 'Bank Transfer', sub: 'Direct HBL / bank deposit' },
+                  { icon: Building2, label: 'Bank / Card Transfer', sub: 'Send to our account, upload the slip' },
                   { icon: Smartphone, label: 'JazzCash & Easypaisa', sub: 'Fast mobile wallet transfer' },
                 ].map((m) => {
                   const Icon = m.icon;
